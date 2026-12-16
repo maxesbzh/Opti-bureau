@@ -34,8 +34,8 @@
   #hud .c-window::before { background: #7dd3fc; }
   #hud .dim { color: #9fb0c3; }
   #controls {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
-    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    position: fixed; bottom: 16px; right: 16px; z-index: 10;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   }
   #controls button {
     background: rgba(16,21,28,0.85); color: #e8edf4; border: 1px solid rgba(255,255,255,0.18);
@@ -43,7 +43,16 @@
   }
   #controls button:hover { background: rgba(60,70,90,0.9); }
   #controls button.active { background: #ffd166; color: #10151c; border-color: #ffd166; font-weight: 600; }
-  #hint { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%); color: #7d8ca0; font-size: 12px; z-index: 9; text-align: center; }
+  #menu {
+    display: none; flex-direction: column; gap: 4px; min-width: 200px;
+    background: rgba(16,21,28,0.92); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 6px;
+  }
+  #controls.open #menu { display: flex; }
+  #menu button { border: none; text-align: left; width: 100%; background: transparent; }
+  #menu button:hover { background: rgba(60,70,90,0.9); border-radius: 6px; }
+  #menu button.active { background: #ffd166; border-radius: 6px; }
+  #hint { position: fixed; bottom: 16px; left: 16px; color: #7d8ca0; font-size: 12px; z-index: 9; max-width: 55%; }
   #toast {
     position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 20;
     background: rgba(220, 60, 60, 0.92); color: #fff; border-radius: 8px;
@@ -73,14 +82,17 @@
 <div id="toast"></div>
 
 <div id="controls">
-  <button id="btn3d" class="active">Vue 3D</button>
-  <button id="btnTop">Vue de dessus</button>
-  <button id="btnFront">Vue fenêtre</button>
-  <button id="btnReset">Réinitialiser le plan</button>
-  <button id="btnRotObj">⟳ Pivoter</button>
-  <button id="btnDelObj">🗑 Supprimer</button>
-  <button id="btnRotate">Rotation auto</button>
-  <button id="btnDims" class="active">Cotes</button>
+  <button id="btnMenu">⚙ Actions ▾</button>
+  <div id="menu">
+    <button id="btn3d" class="active">Vue 3D</button>
+    <button id="btnTop">Vue de dessus</button>
+    <button id="btnFront">Vue fenêtre</button>
+    <button id="btnRotObj">⟳ Pivoter la sélection</button>
+    <button id="btnDelObj">🗑 Supprimer la sélection</button>
+    <button id="btnReset">Réinitialiser le plan</button>
+    <button id="btnRotate">Rotation auto</button>
+    <button id="btnDims" class="active">Cotes</button>
+  </div>
 </div>
 
 <script type="importmap">
@@ -757,6 +769,16 @@ const btnFront = document.getElementById("btnFront");
 const btnReset = document.getElementById("btnReset");
 const btnRotObj = document.getElementById("btnRotObj");
 const btnDelObj = document.getElementById("btnDelObj");
+const controlsEl = document.getElementById("controls");
+const btnMenu = document.getElementById("btnMenu");
+
+btnMenu.onclick = (e) => {
+  e.stopPropagation();
+  controlsEl.classList.toggle("open");
+};
+document.addEventListener("click", (e) => {
+  if (!controlsEl.contains(e.target)) controlsEl.classList.remove("open");
+});
 const btnRotate = document.getElementById("btnRotate");
 const btnDims = document.getElementById("btnDims");
 
