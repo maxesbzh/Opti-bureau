@@ -19,9 +19,9 @@ ou la version en ligne : https://maxesbzh.github.io/Opti-bureau/
 - Boutons en bas : vue 3D / vue de dessus / vue fenêtre, réinitialiser le plan, rotation automatique, cotes
 
 Le déplacement est contraint : les meubles restent dans la pièce et ne se chevauchent pas. La zone
-jaune devant la fenêtre est **purement indicative** : les meubles peuvent la recouvrir librement.
-La fenêtre ne peut pas être posée sur un meuble, et garde 15 cm de mur de chaque côté de son
-ouverture (jamais sur la porte).
+jaune devant la fenêtre est **purement indicative** : ni elle ni la fenêtre ne bloquent les
+meubles, et la fenêtre peut être posée librement sur n'importe quel mur (15 cm de mur minimum de
+chaque côté, jamais sur la porte).
 
 ## Le mobilier
 
