@@ -13,11 +13,13 @@ ou la version en ligne : https://maxesbzh.github.io/Opti-bureau/
 - **Molette** : zoom
 - **Clic droit** : déplacer
 - **Glisser un meuble** (bureau, chaise, canapé, Billy, tapis) : le déplacer
+- **Glisser la fenêtre** : la faire coulisser le long de son mur de 2,40 m (son dégagement suit)
 - **R pendant le glisser** : pivoter le meuble de 90°
 - Boutons en bas : vue 3D / vue de dessus / vue fenêtre, réinitialiser le plan, rotation automatique, cotes
 
 Le déplacement est contraint : les meubles restent dans la pièce, ne se chevauchent pas, et ne
-peuvent pas empiéter sur le dégagement de la fenêtre ni sur le débattement de la porte.
+peuvent pas empiéter sur le dégagement de la fenêtre ni sur le débattement de la porte. La fenêtre
+garde 15 cm de mur de chaque côté de son ouverture.
 
 ## Le mobilier
 
