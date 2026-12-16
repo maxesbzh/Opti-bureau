@@ -15,8 +15,16 @@
     border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
     padding: 14px 16px; color: #e8edf4; max-width: 360px; font-size: 13px; line-height: 1.45;
   }
-  #hud h1 { font-size: 15px; margin-bottom: 8px; color: #ffd166; }
-  #hud ul { list-style: none; }
+  #hud h1 { font-size: 15px; margin-bottom: 0; color: #ffd166; flex: 1; }
+  #hud-header { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  #hud-toggle {
+    background: none; border: 1px solid rgba(255,255,255,0.18); color: #e8edf4;
+    border-radius: 6px; width: 24px; height: 24px; cursor: pointer; font-size: 15px; line-height: 1;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  #hud-toggle:hover { background: rgba(60,70,90,0.9); }
+  #hud ul { list-style: none; margin-top: 8px; }
+  #hud.collapsed ul { display: none; }
   #hud li { padding: 2px 0 2px 18px; position: relative; }
   #hud li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 9px; height: 9px; border-radius: 2px; }
   #hud .c-desk::before { background: #4d96ff; }
@@ -49,7 +57,10 @@
 <div id="scene"></div>
 
 <div id="hud">
-  <h1>Optimisation — pièce 4,00 × 2,40 × 2,60 m</h1>
+  <div id="hud-header" title="Replier / déplier la légende">
+    <h1>Optimisation — pièce 4,00 × 2,40 × 2,60 m</h1>
+    <button id="hud-toggle" aria-label="Replier la légende">−</button>
+  </div>
   <ul>
     <li class="c-desk">Bureau 1,80 × 0,80 m <span class="dim">— déplaçable</span></li>
     <li class="c-sofa">Canapé 2,00 × 1,00 m <span class="dim">— déplaçable</span></li>
@@ -644,6 +655,16 @@ addEventListener("keydown", (e) => {
 /* ---------- Contrôles UI ---------- */
 controls.autoRotate = false;
 controls.autoRotateSpeed = 1.2;
+
+const hud = document.getElementById("hud");
+const hudHeader = document.getElementById("hud-header");
+const hudToggle = document.getElementById("hud-toggle");
+function toggleHud() {
+  hud.classList.toggle("collapsed");
+  hudToggle.textContent = hud.classList.contains("collapsed") ? "+" : "−";
+  hudToggle.setAttribute("aria-label", hud.classList.contains("collapsed") ? "Déplier la légende" : "Replier la légende");
+}
+hudHeader.addEventListener("click", toggleHud);
 
 const btn3d = document.getElementById("btn3d");
 const btnTop = document.getElementById("btnTop");
