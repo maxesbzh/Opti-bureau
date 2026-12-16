@@ -12,7 +12,12 @@ ou la version en ligne : https://maxesbzh.github.io/Opti-bureau/
 - **Glisser** : pivoter la vue
 - **Molette** : zoom
 - **Clic droit** : déplacer
-- Boutons en bas : vue 3D / vue de dessus / vue fenêtre, rotation automatique, affichage des cotes
+- **Glisser un meuble** (bureau, chaise, canapé, Billy, tapis) : le déplacer
+- **R pendant le glisser** : pivoter le meuble de 90°
+- Boutons en bas : vue 3D / vue de dessus / vue fenêtre, réinitialiser le plan, rotation automatique, cotes
+
+Le déplacement est contraint : les meubles restent dans la pièce, ne se chevauchent pas, et ne
+peuvent pas empiéter sur le dégagement de la fenêtre ni sur le débattement de la porte.
 
 ## Le mobilier
 
