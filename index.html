@@ -69,7 +69,7 @@
   </ul>
 </div>
 
-<div id="hint">Meubles : glisser · Fenêtre : glisser vers n'importe quel mur · <b>R</b> : pivoter un meuble · Caméra : fond / molette / clic droit</div>
+<div id="hint">Meubles : glisser · Clic : sélectionner · <b>R</b> / ⟳ : pivoter · Fenêtre : glisser vers n'importe quel mur · Caméra : fond / molette / clic droit</div>
 <div id="toast"></div>
 
 <div id="controls">
@@ -77,6 +77,7 @@
   <button id="btnTop">Vue de dessus</button>
   <button id="btnFront">Vue fenêtre</button>
   <button id="btnReset">Réinitialiser le plan</button>
+  <button id="btnRotObj">⟳ Pivoter</button>
   <button id="btnRotate">Rotation auto</button>
   <button id="btnDims" class="active">Cotes</button>
 </div>
@@ -627,11 +628,41 @@ function pickDraggable(e) {
 let dragging = null;
 let dragOffset = new THREE.Vector3();
 let hovered = null;
+let selected = null;
+let movedFar = false;
+let downX = 0, downY = 0;
+
+function refreshFps() {
+  for (const d of draggables) d.fp.visible = (d === hovered || d === selected);
+}
+
+function rotateObject(d) {
+  if (d.noRotate) {
+    showToast("Cet élément ne peut pas pivoter");
+    return;
+  }
+  const prevRot = d.group.rotation.y, prevPos = d.group.position.clone();
+  d.group.rotation.y += Math.PI / 2;
+  clampToRoom(d);
+  const hit = d.noCollide ? null : collides(d);
+  if (hit) {
+    d.group.rotation.y = prevRot;
+    d.group.position.copy(prevPos);
+    showToast(`Pivotement impossible : ${hit}`);
+  } else {
+    d.lastValid.copy(d.group.position);
+  }
+}
 
 renderer.domElement.addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
   const d = pickDraggable(e);
-  if (!d) return;
+  if (!d) {
+    selected = null;
+    refreshFps();
+    return;
+  }
+  downX = e.clientX; downY = e.clientY; movedFar = false;
   dragging = d;
   controls.enabled = false;
   renderer.domElement.setPointerCapture(e.pointerId);
@@ -647,6 +678,7 @@ renderer.domElement.addEventListener("pointerdown", (e) => {
 
 renderer.domElement.addEventListener("pointermove", (e) => {
   if (dragging) {
+    if (!movedFar && Math.hypot(e.clientX - downX, e.clientY - downY) > 6) movedFar = true;
     setPointer(e);
     raycaster.setFromCamera(pointer, camera);
     if (!raycaster.ray.intersectPlane(floorPlane, hitPoint)) return;
@@ -659,9 +691,8 @@ renderer.domElement.addEventListener("pointermove", (e) => {
   }
   const d = pickDraggable(e);
   if (d !== hovered) {
-    if (hovered) hovered.fp.visible = false;
     hovered = d;
-    if (hovered) hovered.fp.visible = true;
+    refreshFps();
     renderer.domElement.style.cursor = hovered ? "grab" : "";
   }
 });
@@ -673,22 +704,22 @@ function endDrag() {
     dragging.group.position.copy(dragging.lastValid);
     showToast(`Impossible de placer ${dragging.name} ici : ${hit}`);
   }
-  dragging.fp.visible = false;
+  if (!movedFar) {
+    selected = (selected === dragging) ? null : dragging;
+  }
   dragging.fp.material.color.set(0x6ee7b7);
   dragging = null;
   controls.enabled = true;
   renderer.domElement.style.cursor = "";
+  refreshFps();
 }
 renderer.domElement.addEventListener("pointerup", endDrag);
 renderer.domElement.addEventListener("pointercancel", endDrag);
 
 addEventListener("keydown", (e) => {
-  if ((e.key === "r" || e.key === "R") && dragging && !dragging.noRotate) {
-    dragging.group.rotation.y += Math.PI / 2;
-    clampToRoom(dragging);
-    const hit = collides(dragging);
-    dragging.fp.material.color.set(hit ? 0xff5f5f : 0x6ee7b7);
-    if (!hit) dragging.lastValid.copy(dragging.group.position);
+  if (e.key === "r" || e.key === "R") {
+    const d = dragging || selected;
+    if (d) rotateObject(d);
   }
 });
 
@@ -710,6 +741,7 @@ const btn3d = document.getElementById("btn3d");
 const btnTop = document.getElementById("btnTop");
 const btnFront = document.getElementById("btnFront");
 const btnReset = document.getElementById("btnReset");
+const btnRotObj = document.getElementById("btnRotObj");
 const btnRotate = document.getElementById("btnRotate");
 const btnDims = document.getElementById("btnDims");
 
@@ -728,7 +760,17 @@ btnReset.onclick = () => {
   winWall = "x0"; winT = 0;
   applyWindow();
   draggables.forEach(d => d.lastValid.copy(d.group.position));
+  selected = null; hovered = null;
+  refreshFps();
   showToast("Plan réinitialisé");
+};
+btnRotObj.onclick = () => {
+  const d = dragging || selected;
+  if (!d) {
+    showToast("Cliquez d'abord sur un meuble pour le sélectionner");
+    return;
+  }
+  rotateObject(d);
 };
 btnRotate.onclick = () => {
   controls.autoRotate = !controls.autoRotate;

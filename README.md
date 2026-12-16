@@ -15,7 +15,8 @@ ou la version en ligne : https://maxesbzh.github.io/Opti-bureau/
 - **Glisser un meuble** (bureau, chaise, canapé, Billy) : le déplacer
 - **Glisser la fenêtre** : la poser sur n'importe quel mur et la faire coulisser
   (15 cm de mur minimum de chaque côté, jamais sur la porte ; son dégagement suit)
-- **R pendant le glisser** : pivoter le meuble de 90°
+- **Clic sur un meuble** : le sélectionner (empreinte surlignée)
+- **R ou bouton ⟳ Pivoter** : pivoter le meuble sélectionné (ou en cours de glissement) de 90°
 - Boutons en bas : vue 3D / vue de dessus / vue fenêtre, réinitialiser le plan, rotation automatique, cotes
 
 Le déplacement est contraint : les meubles restent dans la pièce et ne se chevauchent pas. La zone
