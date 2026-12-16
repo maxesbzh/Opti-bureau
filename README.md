@@ -1,8 +1,8 @@
 # Plan 3D — Optimisation du bureau
 
 Plan 3D interactif pour une pièce de **4,00 m (long) × 2,40 m (large) × 2,60 m (haut)**, avec une
-fenêtre de **1,20 m centrée sur un petit mur**, à **rebords en biais** (`\______/`), et une **porte
-sur un des murs de 4 m**.
+fenêtre de **1,20 m** à **rebords en biais** (`\______/`) : l'ouverture intérieure fait 1,50 m et se
+raccorde au vitrage dans l'épaisseur du mur, et une **porte se trouve sur un des murs de 4 m**.
 
 ## Comment l'utiliser
 
