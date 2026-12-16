@@ -69,7 +69,7 @@
   </ul>
 </div>
 
-<div id="hint">Meubles : glisser · Clic : sélectionner · <b>R</b> / ⟳ : pivoter · Fenêtre : glisser vers n'importe quel mur · Caméra : fond / molette / clic droit</div>
+<div id="hint">Meubles : glisser · Clic : sélectionner · <b>R</b> / ⟳ : pivoter · <b>Suppr</b> / 🗑 : supprimer · Fenêtre : glissable sur tous les murs</div>
 <div id="toast"></div>
 
 <div id="controls">
@@ -78,6 +78,7 @@
   <button id="btnFront">Vue fenêtre</button>
   <button id="btnReset">Réinitialiser le plan</button>
   <button id="btnRotObj">⟳ Pivoter</button>
+  <button id="btnDelObj">🗑 Supprimer</button>
   <button id="btnRotate">Rotation auto</button>
   <button id="btnDims" class="active">Cotes</button>
 </div>
@@ -193,7 +194,7 @@ function buildWalls() {
   wallMeshes = [];
   for (const w of ["x0", "x1", "z0", "z1"]) {
     const openings = [];
-    if (w === winWall) openings.push({ a0: winT - 0.75, a1: winT + 0.75, y0: SILL, y1: HEAD });
+    if (w === winWall && !windowEntry.deleted) openings.push({ a0: winT - 0.75, a1: winT + 0.75, y0: SILL, y1: HEAD });
     if (w === "z1") openings.push({ a0: DOOR.x0, a1: DOOR.x1, y0: 0, y1: DOOR.h });
     const horiz = w === "x0" || w === "x1";
     const lo = horiz ? Z0 : X0, hi = horiz ? Z1 : X1;
@@ -379,7 +380,7 @@ function registerDraggable(group, sx, sz, name, opts = {}) {
   const entry = {
     group, sx, sz, fp, name, lastValid: group.position.clone(),
     dx: opts.dx || 0, clamp: opts.clamp || null, noRotate: !!opts.noRotate,
-    checkObstacles: opts.checkObstacles !== false
+    checkObstacles: opts.checkObstacles !== false, deleted: false
   };
   draggables.push(entry);
   return entry;
@@ -591,10 +592,20 @@ function collides(d) {
     }
   }
   for (const other of draggables) {
-    if (other === d) continue;
+    if (other === d || other.deleted) continue;
     if (overlaps(a, worldAABB(other))) return other.name.replace(/^le |^la /, "le/la ");
   }
   return null;
+}
+function deleteObject(d) {
+  if (d.deleted) return;
+  d.deleted = true;
+  scene.remove(d.group);
+  if (hovered === d) hovered = null;
+  if (selected === d) selected = null;
+  if (d === windowEntry) applyWindow();
+  refreshFps();
+  showToast(`${d.name} supprimé — « Réinitialiser le plan » pour le remettre`);
 }
 function clampToRoom(d) {
   if (d.clamp) {
@@ -614,7 +625,7 @@ function setPointer(e) {
 function pickDraggable(e) {
   setPointer(e);
   raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObjects(draggables.map(d => d.group), true);
+  const hits = raycaster.intersectObjects(draggables.filter(d => !d.deleted).map(d => d.group), true);
   if (!hits.length) return null;
   let obj = hits[0].object;
   while (obj) {
@@ -633,7 +644,7 @@ let movedFar = false;
 let downX = 0, downY = 0;
 
 function refreshFps() {
-  for (const d of draggables) d.fp.visible = (d === hovered || d === selected);
+  for (const d of draggables) d.fp.visible = !d.deleted && (d === hovered || d === selected);
 }
 
 function rotateObject(d) {
@@ -721,6 +732,9 @@ addEventListener("keydown", (e) => {
     const d = dragging || selected;
     if (d) rotateObject(d);
   }
+  if ((e.key === "Delete" || e.key === "Backspace") && selected && !dragging) {
+    deleteObject(selected);
+  }
 });
 
 /* ---------- Contrôles UI ---------- */
@@ -742,6 +756,7 @@ const btnTop = document.getElementById("btnTop");
 const btnFront = document.getElementById("btnFront");
 const btnReset = document.getElementById("btnReset");
 const btnRotObj = document.getElementById("btnRotObj");
+const btnDelObj = document.getElementById("btnDelObj");
 const btnRotate = document.getElementById("btnRotate");
 const btnDims = document.getElementById("btnDims");
 
@@ -753,6 +768,12 @@ btn3d.onclick = () => { setActive(btn3d); camera.position.copy(DEFAULT_CAM); con
 btnTop.onclick = () => { setActive(btnTop); camera.position.set(0.01, 9.5, 0.01); controls.target.set(0, 0, 0); };
 btnFront.onclick = () => { setActive(btnFront); camera.position.set(X0 - 4.5, 1.7, 0); controls.target.set(0, 1.0, 0); };
 btnReset.onclick = () => {
+  draggables.forEach(d => {
+    if (d.deleted) {
+      d.deleted = false;
+      scene.add(d.group);
+    }
+  });
   deskGroup.position.set(1.6, 0, 0); deskGroup.rotation.y = 0;
   chairGroup.position.set(0.78, 0, 0.1); chairGroup.rotation.y = 0;
   sofaGroup.position.set(0, 0, -0.7); sofaGroup.rotation.y = 0;
@@ -771,6 +792,14 @@ btnRotObj.onclick = () => {
     return;
   }
   rotateObject(d);
+};
+btnDelObj.onclick = () => {
+  const d = selected;
+  if (!d) {
+    showToast("Cliquez d'abord sur un meuble pour le sélectionner");
+    return;
+  }
+  deleteObject(d);
 };
 btnRotate.onclick = () => {
   controls.autoRotate = !controls.autoRotate;

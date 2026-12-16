@@ -17,6 +17,8 @@ ou la version en ligne : https://maxesbzh.github.io/Opti-bureau/
   (15 cm de mur minimum de chaque côté, jamais sur la porte ; son dégagement suit)
 - **Clic sur un meuble** : le sélectionner (empreinte surlignée)
 - **R ou bouton ⟳ Pivoter** : pivoter le meuble sélectionné (ou en cours de glissement) de 90°
+- **Suppr ou bouton 🗑 Supprimer** : retirer le meuble sélectionné de la pièce
+  (« Réinitialiser le plan » remet tout, y compris les meubles supprimés)
 - Boutons en bas : vue 3D / vue de dessus / vue fenêtre, réinitialiser le plan, rotation automatique, cotes
 
 Le déplacement est contraint : les meubles restent dans la pièce et ne se chevauchent pas. La zone
