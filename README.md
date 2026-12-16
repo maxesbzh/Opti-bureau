@@ -18,9 +18,10 @@ ou la version en ligne : https://maxesbzh.github.io/Opti-bureau/
 - **R pendant le glisser** : pivoter le meuble de 90°
 - Boutons en bas : vue 3D / vue de dessus / vue fenêtre, réinitialiser le plan, rotation automatique, cotes
 
-Le déplacement est contraint : les meubles restent dans la pièce, ne se chevauchent pas, et ne
-peuvent pas empiéter sur le dégagement de la fenêtre ni sur le débattement de la porte. La fenêtre
-garde 15 cm de mur de chaque côté de son ouverture.
+Le déplacement est contraint : les meubles restent dans la pièce et ne se chevauchent pas. La zone
+jaune devant la fenêtre est **purement indicative** : les meubles peuvent la recouvrir librement.
+La fenêtre ne peut pas être posée sur un meuble, et garde 15 cm de mur de chaque côté de son
+ouverture (jamais sur la porte).
 
 ## Le mobilier
 

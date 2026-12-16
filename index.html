@@ -294,9 +294,8 @@ function addObstacle(x0, x1, z0, z1, label) {
   obstacles.push({ x0, x1, z0, z1, label });
 }
 
-/* Dégagement fenêtre (suit la fenêtre sur tous les murs) */
-const clearZone = { x0: -2.0, x1: -1.4, z0: -0.75, z1: 0.75, label: "dégagement de la fenêtre" };
-obstacles.push(clearZone);
+/* Dégagement fenêtre (suit la fenêtre sur tous les murs) — indicatif, superposable avec les meubles */
+const clearZone = { x0: -2.0, x1: -1.4, z0: -0.75, z1: 0.75 };
 function updateClearZone() {
   if (winWall === "x0") { clearZone.x0 = X0; clearZone.x1 = X0 + 0.6; clearZone.z0 = winT - 0.75; clearZone.z1 = winT + 0.75; }
   else if (winWall === "x1") { clearZone.x0 = X1 - 0.6; clearZone.x1 = X1; clearZone.z0 = winT - 0.75; clearZone.z1 = winT + 0.75; }
@@ -499,7 +498,12 @@ const windowEntry = registerDraggable(windowGroup, 0.6, 1.5, "la fenêtre", {
   fpX: 0.3, noRotate: true, checkObstacles: false
 });
 windowEntry.clamp = (p) => placeWindowNear(p);
-windowEntry.aabbFn = () => ({ x0: clearZone.x0, x1: clearZone.x1, z0: clearZone.z0, z1: clearZone.z1 });
+windowEntry.aabbFn = () => {
+  if (winWall === "x0") return { x0: X0, x1: X0 + 0.1, z0: winT - 0.75, z1: winT + 0.75 };
+  if (winWall === "x1") return { x0: X1 - 0.1, x1: X1, z0: winT - 0.75, z1: winT + 0.75 };
+  if (winWall === "z0") return { x0: winT - 0.75, x1: winT + 0.75, z0: Z0, z1: Z0 + 0.1 };
+  return { x0: winT - 0.75, x1: winT + 0.75, z0: Z1 - 0.1, z1: Z1 };
+};
 clearZone.owner = windowEntry;
 applyWindow();
 
