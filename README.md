@@ -12,8 +12,9 @@ ou la version en ligne : https://maxesbzh.github.io/Opti-bureau/
 - **Glisser** : pivoter la vue
 - **Molette** : zoom
 - **Clic droit** : déplacer
-- **Glisser un meuble** (bureau, chaise, canapé, Billy, tapis) : le déplacer
-- **Glisser la fenêtre** : la faire coulisser le long de son mur de 2,40 m (son dégagement suit)
+- **Glisser un meuble** (bureau, chaise, canapé, Billy) : le déplacer
+- **Glisser la fenêtre** : la poser sur n'importe quel mur et la faire coulisser
+  (15 cm de mur minimum de chaque côté, jamais sur la porte ; son dégagement suit)
 - **R pendant le glisser** : pivoter le meuble de 90°
 - Boutons en bas : vue 3D / vue de dessus / vue fenêtre, réinitialiser le plan, rotation automatique, cotes
 
@@ -29,14 +30,11 @@ garde 15 cm de mur de chaque côté de son ouverture.
 | Canapé | 2,00 × 1,00 m | Le long du grand mur sans porte |
 | Bibliothèque Billy (×1) | 0,80 × 0,28 m, H 2,02 m | Mur de 4 m, à côté de la porte |
 | Porte | 0,83 m | Mur de 4 m, près du coin fenêtre (position supposée) |
-| Tapis (suggestion) | 1,80 × 1,20 m | Centre de la pièce |
 
 ## Pourquoi cet agencement
 
 - **Bureau sur le mur du fond, face à la fenêtre** : la fenêtre et ses rebords restent totalement
   dégagés et ouvrables. Un couloir d'environ 1,60 m sépare le bureau de la fenêtre.
-- **Zone de dégagement devant la fenêtre** (0,60 m, surlignée en jaune) : aucun meuble ni passage
-  nécessaire devant les rebords.
 - **Canapé le long du grand mur sans porte**, face au mur de la porte : il ne bloque ni la porte,
   ni la fenêtre, ni le bureau. Son accoudoir s'arrête à 0,20 m de la zone du bureau.
 - **Billy unique à côté de la porte** : accessible dès l'entrée, hors des axes de circulation,

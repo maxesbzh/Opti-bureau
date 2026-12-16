@@ -31,7 +31,6 @@
   #hud .c-sofa::before { background: #ef6461; }
   #hud .c-billy::before { background: #8d6e63; }
   #hud .c-door::before { background: #c9a227; }
-  #hud .c-rug::before { background: #6ee7b7; }
   #hud .c-window::before { background: #7dd3fc; }
   #hud .dim { color: #9fb0c3; }
   #controls {
@@ -65,13 +64,12 @@
     <li class="c-desk">Bureau 1,80 × 0,80 m <span class="dim">— déplaçable</span></li>
     <li class="c-sofa">Canapé 2,00 × 1,00 m <span class="dim">— déplaçable</span></li>
     <li class="c-billy">Billy 0,80 × 0,28 m <span class="dim">— déplaçable</span></li>
-    <li class="c-rug">Tapis 1,80 × 1,20 m <span class="dim">— déplaçable</span></li>
     <li class="c-door">Porte 0,83 m <span class="dim">— fixe, mur de 4 m</span></li>
-    <li class="c-window">Fenêtre 1,20 m à rebords <span class="dim">— glissable le long de son mur</span></li>
+    <li class="c-window">Fenêtre 1,20 m à rebords <span class="dim">— glissable sur tous les murs</span></li>
   </ul>
 </div>
 
-<div id="hint">Meuble &amp; fenêtre : glisser pour déplacer · <b>R</b> : pivoter un meuble pendant le glisser · Caméra : glisser le fond / molette / clic droit</div>
+<div id="hint">Meubles : glisser · Fenêtre : glisser vers n'importe quel mur · <b>R</b> : pivoter un meuble · Caméra : fond / molette / clic droit</div>
 <div id="toast"></div>
 
 <div id="controls">
@@ -103,6 +101,7 @@ const ROOM_L = 4.0, ROOM_W = 2.4, ROOM_H = 2.6;
 const X0 = -ROOM_L / 2, X1 = ROOM_L / 2;
 const Z0 = -ROOM_W / 2, Z1 = ROOM_W / 2;
 const MARGIN = 0.03;
+const DOOR = { x0: -1.95, x1: -1.12, h: 2.04, hingeX: -1.95 };
 
 const container = document.getElementById("scene");
 const scene = new THREE.Scene();
@@ -159,11 +158,26 @@ skirt(ROOM_L, 0.08, 0.03, 0, 0.04, Z0 + 0.015);
 skirt(ROOM_L, 0.08, 0.03, 0, 0.04, Z1 - 0.015);
 skirt(0.03, 0.08, ROOM_W, X1 - 0.015, 0.04, 0);
 
-/* Murs translucides */
 const wallMat = new THREE.MeshStandardMaterial({
   color: 0xdfe6ee, roughness: 0.95, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false
 });
-function wall(w, h, d, x, y, z) {
+
+/* Fenêtre 1,20 m DÉPLAÇABLE sur les 4 murs : winWall = mur hôte, winT = position sur le mur */
+const WIN_W = 1.2, SILL = 0.9, HEAD = 2.1;
+let winWall = "x0", winT = 0;
+
+const windowGroup = new THREE.Group();
+scene.add(windowGroup);
+
+const WALL_XFORM = {
+  x0: { pos: (t) => [X0, 0, t], rot: 0 },
+  x1: { pos: (t) => [X1, 0, t], rot: Math.PI },
+  z0: { pos: (t) => [t, 0, Z0], rot: -Math.PI / 2 },
+  z1: { pos: (t) => [t, 0, Z1], rot: Math.PI / 2 }
+};
+
+let wallMeshes = [];
+function addWallSeg(w, h, d, x, y, z) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
   m.position.set(x, y, z); scene.add(m);
   const e = new THREE.LineSegments(
@@ -171,43 +185,37 @@ function wall(w, h, d, x, y, z) {
     new THREE.LineBasicMaterial({ color: 0x5b6b7d, transparent: true, opacity: 0.55 })
   );
   e.position.copy(m.position); scene.add(e);
+  wallMeshes.push(m, e);
 }
-wall(0.06, ROOM_H, ROOM_W, X1 + 0.03, ROOM_H / 2, 0);
-wall(ROOM_L, ROOM_H, 0.06, 0, ROOM_H / 2, Z0 - 0.03);
-wall(ROOM_L, ROOM_H, 0.06, 0, ROOM_H / 2, Z1 + 0.03);
-
-/* Mur fenêtre : ouverture 1,20 m DÉPLAÇABLE le long du petit mur, allège 0,90 m, linteau 2,10 m */
-const WIN_W = 1.2, SILL = 0.9, HEAD = 2.1;
-let winZ = 0;
-
-const windowGroup = new THREE.Group();
-windowGroup.position.set(X0, 0, winZ);
-scene.add(windowGroup);
-
-let wallParts = [];
-function buildWindowWall() {
-  wallParts.forEach(m => { scene.remove(m); m.geometry.dispose(); });
-  wallParts = [];
-  const parts = [
-    [0.06, SILL, WIN_W, X0 - 0.03, SILL / 2, winZ],
-    [0.06, ROOM_H - HEAD, WIN_W, X0 - 0.03, (ROOM_H + HEAD) / 2, winZ]
-  ];
-  const sideL = (winZ - WIN_W / 2) - Z0;
-  const sideR = Z1 - (winZ + WIN_W / 2);
-  if (sideL > 0.02) parts.push([0.06, ROOM_H, sideL, X0 - 0.03, ROOM_H / 2, Z0 + sideL / 2]);
-  if (sideR > 0.02) parts.push([0.06, ROOM_H, sideR, X0 - 0.03, ROOM_H / 2, Z1 - sideR / 2]);
-  parts.forEach(([w, h, d, x, y, z]) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-    m.position.set(x, y, z); scene.add(m);
-    const e = new THREE.LineSegments(
-      new THREE.EdgesGeometry(m.geometry),
-      new THREE.LineBasicMaterial({ color: 0x5b6b7d, transparent: true, opacity: 0.55 })
-    );
-    e.position.copy(m.position); scene.add(e);
-    wallParts.push(m, e);
-  });
+function buildWalls() {
+  wallMeshes.forEach(m => { scene.remove(m); m.geometry.dispose(); });
+  wallMeshes = [];
+  for (const w of ["x0", "x1", "z0", "z1"]) {
+    const openings = [];
+    if (w === winWall) openings.push({ a0: winT - WIN_W / 2, a1: winT + WIN_W / 2, y0: SILL, y1: HEAD });
+    if (w === "z1") openings.push({ a0: DOOR.x0, a1: DOOR.x1, y0: 0, y1: DOOR.h });
+    const horiz = w === "x0" || w === "x1";
+    const lo = horiz ? Z0 : X0, hi = horiz ? Z1 : X1;
+    const solids = [];
+    let cursor = lo;
+    for (const o of openings.slice().sort((a, b) => a.a0 - b.a0)) {
+      if (o.a0 - cursor > 0.02) solids.push([cursor, o.a0, 0, ROOM_H]);
+      cursor = Math.max(cursor, o.a1);
+    }
+    if (hi - cursor > 0.02) solids.push([cursor, hi, 0, ROOM_H]);
+    for (const o of openings) {
+      if (o.y0 > 0.02) solids.push([o.a0, o.a1, 0, o.y0]);
+      if (ROOM_H - o.y1 > 0.02) solids.push([o.a0, o.a1, o.y1, ROOM_H]);
+    }
+    for (const [a, b, y0, y1] of solids) {
+      const len = b - a, h = y1 - y0, ym = (y0 + y1) / 2, am = (a + b) / 2;
+      if (w === "x0") addWallSeg(0.06, h, len, X0 - 0.03, ym, am);
+      else if (w === "x1") addWallSeg(0.06, h, len, X1 + 0.03, ym, am);
+      else if (w === "z0") addWallSeg(len, h, 0.06, am, ym, Z0 - 0.03);
+      else addWallSeg(len, h, 0.06, am, ym, Z1 + 0.03);
+    }
+  }
 }
-buildWindowWall();
 
 const glassMat = new THREE.MeshPhysicalMaterial({
   color: 0x9ed4ff, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0, transmission: 0.6
@@ -284,9 +292,23 @@ function addObstacle(x0, x1, z0, z1, label) {
   obstacles.push({ x0, x1, z0, z1, label });
 }
 
-/* Dégagement fenêtre (suit la fenêtre) */
-const clearZone = { x0: -2.0, x1: -1.4, z0: winZ - 0.75, z1: winZ + 0.75, label: "dégagement de la fenêtre" };
+/* Dégagement fenêtre (suit la fenêtre sur tous les murs) */
+const clearZone = { x0: -2.0, x1: -1.4, z0: -0.75, z1: 0.75, label: "dégagement de la fenêtre" };
 obstacles.push(clearZone);
+function updateClearZone() {
+  if (winWall === "x0") { clearZone.x0 = X0; clearZone.x1 = X0 + 0.6; clearZone.z0 = winT - 0.75; clearZone.z1 = winT + 0.75; }
+  else if (winWall === "x1") { clearZone.x0 = X1 - 0.6; clearZone.x1 = X1; clearZone.z0 = winT - 0.75; clearZone.z1 = winT + 0.75; }
+  else if (winWall === "z0") { clearZone.x0 = winT - 0.75; clearZone.x1 = winT + 0.75; clearZone.z0 = Z0; clearZone.z1 = Z0 + 0.6; }
+  else { clearZone.x0 = winT - 0.75; clearZone.x1 = winT + 0.75; clearZone.z0 = Z1 - 0.6; clearZone.z1 = Z1; }
+}
+function applyWindow() {
+  const xf = WALL_XFORM[winWall];
+  const [x, , z] = xf.pos(winT);
+  windowGroup.position.set(x, 0, z);
+  windowGroup.rotation.y = xf.rot;
+  buildWalls();
+  updateClearZone();
+}
 const clear = new THREE.Mesh(
   new THREE.BoxGeometry(clearZone.x1 - clearZone.x0, 0.005, clearZone.z1 - clearZone.z0),
   new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.16 })
@@ -297,7 +319,6 @@ addLabel("Dégagement fenêtre", 0.3, 0.45, 0, "#ffe08a", windowGroup);
 addLabel("Fenêtre 1,20 m (rebords)", -0.1, 1.9, 0, "#7dd3fc", windowGroup);
 
 /* Porte fixe : encadrement, battant, arc de débattement */
-const DOOR = { x0: -1.95, x1: -1.12, h: 2.04, hingeX: -1.95 };
 addObstacle(DOOR.x0 - 0.05, DOOR.x1 + 0.05, Z1 - 0.88, Z1, "débattement de la porte");
 {
   const frameMatD = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.5 });
@@ -437,34 +458,48 @@ billyGroup.position.set(-0.62, 0, 1.06);
 registerDraggable(billyGroup, 0.8, 0.28, "la bibliothèque");
 addLabel("Billy 0,80 m", 0, 2.35, 0, "#e0c3b2", billyGroup);
 
-/* Tapis */
-const rugGroup = new THREE.Group();
-rugGroup.position.set(0, 0, -0.2);
-{
-  const rug = new THREE.Mesh(
-    new THREE.BoxGeometry(1.8, 0.012, 1.2),
-    new THREE.MeshStandardMaterial({ color: 0x6ee7b7, roughness: 0.95 })
-  );
-  rug.position.y = 0.006;
-  rug.receiveShadow = true;
-  rugGroup.add(rug);
-}
-registerDraggable(rugGroup, 1.8, 1.2, "le tapis");
-addLabel("Tapis 1,80 × 1,20", 0, 0.35, 0, "#a7f3d0", rugGroup);
-
-/* Fenêtre — glissable le long de son mur ; son dégagement l'accompagne */
-const windowEntry = registerDraggable(windowGroup, 0.6, 1.5, "la fenêtre", {
-  dx: 0.3, fpX: 0.3, noRotate: true, checkObstacles: false,
-  clamp: (p) => {
-    p.x = X0;
-    p.z = THREE.MathUtils.clamp(p.z, Z0 + 0.15 + WIN_W / 2, Z1 - 0.15 - WIN_W / 2);
-    winZ = p.z;
-    buildWindowWall();
-    clearZone.z0 = p.z - 0.75;
-    clearZone.z1 = p.z + 0.75;
+/* Fenêtre — glissable vers n'importe quel mur ; son dégagement l'accompagne */
+function nearestInIntervals(t, intervals) {
+  let best = intervals[0], bestD = Infinity;
+  for (const [a, b] of intervals) {
+    const dist = t < a ? a - t : (t > b ? t - b : 0);
+    if (dist < bestD) { bestD = dist; best = [a, b]; }
   }
+  return THREE.MathUtils.clamp(t, best[0], best[1]);
+}
+function placeWindowNear(p) {
+  const half = WIN_W / 2, margin = 0.15;
+  const cands = [
+    { wall: "x0", dist: Math.abs(p.x - X0), t: p.z },
+    { wall: "x1", dist: Math.abs(p.x - X1), t: p.z },
+    { wall: "z0", dist: Math.abs(p.z - Z0), t: p.x },
+    { wall: "z1", dist: Math.abs(p.z - Z1), t: p.x }
+  ];
+  cands.sort((a, b) => a.dist - b.dist);
+  const { wall, t } = cands[0];
+  const horiz = wall === "x0" || wall === "x1";
+  const lo = (horiz ? Z0 : X0) + margin + half;
+  const hi = (horiz ? Z1 : X1) - margin - half;
+  let intervals = [[lo, hi]];
+  if (wall === "z1") {
+    const dLo = DOOR.x0 - margin - half, dHi = DOOR.x1 + margin + half;
+    const ivs = [];
+    if (dLo > lo) ivs.push([lo, dLo]);
+    if (dHi < hi) ivs.push([dHi, hi]);
+    if (ivs.length) intervals = ivs;
+  }
+  winWall = wall;
+  winT = nearestInIntervals(t, intervals);
+  applyWindow();
+  p.set(windowGroup.position.x, 0, windowGroup.position.z);
+}
+const windowEntry = registerDraggable(windowGroup, 0.6, 1.5, "la fenêtre", {
+  fpX: 0.3, noRotate: true, checkObstacles: false
 });
+windowEntry.clamp = (p) => placeWindowNear(p);
+windowEntry.aabbFn = () => ({ x0: clearZone.x0, x1: clearZone.x1, z0: clearZone.z0, z1: clearZone.z1 });
 clearZone.owner = windowEntry;
+applyWindow();
 
 /* ---------- Cotes ---------- */
 const dims = new THREE.Group(); scene.add(dims);
@@ -542,7 +577,7 @@ function overlaps(a, b) {
   return a.x0 < b.x1 - 0.01 && a.x1 > b.x0 + 0.01 && a.z0 < b.z1 - 0.01 && a.z1 > b.z0 + 0.01;
 }
 function collides(d) {
-  const a = worldAABB(d);
+  const a = d.aabbFn ? d.aabbFn() : worldAABB(d);
   if (d.checkObstacles) {
     for (const o of obstacles) {
       if (o.owner === d) continue;
@@ -685,11 +720,8 @@ btnReset.onclick = () => {
   chairGroup.position.set(0.78, 0, 0.1); chairGroup.rotation.y = 0;
   sofaGroup.position.set(0, 0, -0.7); sofaGroup.rotation.y = 0;
   billyGroup.position.set(-0.62, 0, 1.06); billyGroup.rotation.y = 0;
-  rugGroup.position.set(0, 0, -0.2); rugGroup.rotation.y = 0;
-  winZ = 0;
-  windowGroup.position.set(X0, 0, 0);
-  buildWindowWall();
-  clearZone.z0 = -0.75; clearZone.z1 = 0.75;
+  winWall = "x0"; winT = 0;
+  applyWindow();
   draggables.forEach(d => d.lastValid.copy(d.group.position));
   showToast("Plan réinitialisé");
 };
