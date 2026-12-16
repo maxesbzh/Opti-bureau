@@ -12,7 +12,7 @@ ou la version en ligne : https://maxesbzh.github.io/Opti-bureau/
 - **Glisser** : pivoter la vue
 - **Molette** : zoom
 - **Clic droit** : déplacer
-- **Glisser un meuble** (bureau, chaise, canapé, Billy) : le déplacer
+- **Glisser un meuble** (bureau, canapé, Billy) : le déplacer
 - **Glisser la fenêtre** : la poser sur n'importe quel mur et la faire coulisser
   (15 cm de mur minimum de chaque côté, jamais sur la porte ; son dégagement suit)
 - **Clic sur un meuble** : le sélectionner (empreinte surlignée)
