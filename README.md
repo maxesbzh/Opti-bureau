@@ -30,7 +30,7 @@ chaque côté, jamais sur la porte).
 | Bureau | 1,80 × 0,80 m | Contre le mur du fond (opposé à la fenêtre), face à la fenêtre |
 | Canapé | 2,00 × 1,00 m | Le long du grand mur sans porte |
 | Bibliothèque Billy (×1) | 0,80 × 0,28 m, H 2,02 m | Mur de 4 m, à côté de la porte |
-| Porte | 0,83 m | Mur de 4 m, près du coin fenêtre (position supposée) |
+| Porte coulissante | 0,83 m, battant glissant vers l'intérieur | Mur de 4 m ; 1 m dégagé bloqué à sa gauche |
 
 ## Pourquoi cet agencement
 
@@ -41,10 +41,11 @@ chaque côté, jamais sur la porte).
 - **Billy unique à côté de la porte** : accessible dès l'entrée, hors des axes de circulation,
   et son faible profondeur (0,28 m) ne grignote pas le passage (1,20 m restant devant elle).
 - **Circulation** : couloir central d'environ 1,10 m entre le devant du canapé et la Billy/porte ;
-  le swing de la porte (arc jaune en pointillés) reste libre.
+  le battant coulissant impose 1 m dégagé à gauche de la porte (zone orange, bloquée).
 
 ## Hypothèse à valider
 
-La porte est supposée **près du coin fenêtre** sur le mur de 4 m, ouvrant vers l'intérieur.
+La porte coulissante est supposée **près du coin fenêtre** sur le mur de 4 m, son battant glissant
+vers l'intérieur le long du mur : les 1 m à gauche de l'ouverture (zone orange) doivent rester libres.
 Si elle est plus près du coin bureau ou s'ouvre vers l'extérieur, la Billy se décale simplement
 le long du même mur — le reste du plan est inchangé.

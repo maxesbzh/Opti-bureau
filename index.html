@@ -64,7 +64,7 @@
     <li class="c-desk">Bureau 1,80 × 0,80 m <span class="dim">— déplaçable</span></li>
     <li class="c-sofa">Canapé 2,00 × 1,00 m <span class="dim">— déplaçable</span></li>
     <li class="c-billy">Billy 0,80 × 0,28 m <span class="dim">— déplaçable</span></li>
-    <li class="c-door">Porte 0,83 m <span class="dim">— fixe, mur de 4 m</span></li>
+    <li class="c-door">Porte coulissante 0,83 m <span class="dim">— 1 m dégagé bloqué à sa gauche (battant)</span></li>
     <li class="c-window">Fenêtre 1,20 m à rebords <span class="dim">— glissable sur tous les murs</span></li>
   </ul>
 </div>
@@ -319,8 +319,10 @@ windowGroup.add(clear);
 addLabel("Dégagement fenêtre", 0.3, 0.45, 0, "#ffe08a", windowGroup);
 addLabel("Fenêtre 1,20 m (rebords)", -0.1, 1.9, 0, "#7dd3fc", windowGroup);
 
-/* Porte fixe : encadrement, battant, arc de débattement */
-addObstacle(DOOR.x0 - 0.05, DOOR.x1 + 0.05, Z1 - 0.88, Z1, "débattement de la porte");
+/* Porte coulissante : le battant glisse vers l'intérieur le long du mur, à gauche de l'ouverture.
+   Rien ne peut être posé sur 1 m à gauche de la porte (trajectoire du battant). */
+const PARK = { x0: DOOR.x1, x1: DOOR.x1 + 1.0 };
+addObstacle(DOOR.x0, PARK.x1, Z1 - 0.2, Z1, "dégagement de la porte coulissante");
 {
   const frameMatD = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.5 });
   const postG = new THREE.BoxGeometry(0.06, DOOR.h + 0.06, 0.12);
@@ -332,32 +334,34 @@ addObstacle(DOOR.x0 - 0.05, DOOR.x1 + 0.05, Z1 - 0.88, Z1, "débattement de la p
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(DOOR.x1 - DOOR.x0 + 0.08, 0.06, 0.12), frameMatD);
   lintel.position.set((DOOR.x0 + DOOR.x1) / 2, DOOR.h + 0.03, Z1 - 0.06);
   scene.add(lintel);
+  const rail = new THREE.Mesh(
+    new THREE.BoxGeometry(PARK.x1 - DOOR.x0, 0.05, 0.07),
+    frameMatD
+  );
+  rail.position.set((DOOR.x0 + PARK.x1) / 2, DOOR.h + 0.05, Z1 - 0.05);
+  scene.add(rail);
   const leaf = new THREE.Mesh(
     new THREE.BoxGeometry(DOOR.x1 - DOOR.x0, DOOR.h - 0.02, 0.045),
     new THREE.MeshStandardMaterial({ color: 0x9a6b4f, roughness: 0.65 })
   );
-  const open = -Math.PI / 3;
-  leaf.position.set(
-    DOOR.hingeX + ((DOOR.x1 - DOOR.x0) / 2) * Math.cos(open),
-    (DOOR.h - 0.02) / 2,
-    Z1 - 0.03 + ((DOOR.x1 - DOOR.x0) / 2) * Math.sin(open)
-  );
-  leaf.rotation.y = Math.PI / 3;
+  leaf.position.set((DOOR.x0 + DOOR.x1) / 2, (DOOR.h - 0.02) / 2, Z1 - 0.035);
   leaf.castShadow = true;
   scene.add(leaf);
-  const pts = [];
-  for (let i = 0; i <= 24; i++) {
-    const a = (open * i) / 24;
-    pts.push(new THREE.Vector3(DOOR.hingeX + 0.83 * Math.cos(a), 0.02, Z1 - 0.03 + 0.83 * Math.sin(a)));
-  }
-  const arc = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(pts),
-    new THREE.LineDashedMaterial({ color: 0xc9a227, dashSize: 0.08, gapSize: 0.05 })
+  const parked = new THREE.Mesh(
+    new THREE.BoxGeometry(DOOR.x1 - DOOR.x0, DOOR.h - 0.02, 0.045),
+    new THREE.MeshStandardMaterial({ color: 0x9a6b4f, roughness: 0.65, transparent: true, opacity: 0.3 })
   );
-  arc.computeLineDistances();
-  scene.add(arc);
+  parked.position.set((PARK.x0 + PARK.x1) / 2, (DOOR.h - 0.02) / 2, Z1 - 0.035);
+  scene.add(parked);
+  const zone = new THREE.Mesh(
+    new THREE.BoxGeometry(PARK.x1 - DOOR.x0, 0.005, 0.2),
+    new THREE.MeshBasicMaterial({ color: 0xffa94d, transparent: true, opacity: 0.18 })
+  );
+  zone.position.set((DOOR.x0 + PARK.x1) / 2, 0.012, Z1 - 0.1);
+  scene.add(zone);
 }
-addLabel("Porte 0,83 m", -1.5, 1.6, 0.55, "#ffe08a");
+addLabel("Porte coulissante 0,83 m", -1.5, 1.6, 0.55, "#ffe08a");
+addLabel("Dégagement 1 m (battant)", -0.62, 0.5, 1.0, "#ffc078");
 
 /* ---------- Meubles déplaçables ---------- */
 const draggables = [];
@@ -483,7 +487,7 @@ function placeWindowNear(p) {
   const hi = (horiz ? Z1 : X1) - margin - half;
   let intervals = [[lo, hi]];
   if (wall === "z1") {
-    const dLo = DOOR.x0 - margin - half, dHi = DOOR.x1 + margin + half;
+    const dLo = DOOR.x0 - margin - half, dHi = PARK.x1 + margin + half;
     const ivs = [];
     if (dLo > lo) ivs.push([lo, dLo]);
     if (dHi < hi) ivs.push([dHi, hi]);
